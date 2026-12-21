@@ -25,31 +25,59 @@ Temporäre Add-ons werden beim Neustart von Firefox entfernt. Für eine dauerhaf
 
 `npm run build` (Node.js und Python 3; alternativ direkt `python3 tools/build.py`). Die beiden ZIPs entstehen im Ordner `dist/`. Das Skript benötigt keine Drittanbieterpakete und schreibt ausschließlich die notwendigen Erweiterungsdateien hinein. Chrome verwendet das Stammmanifest `manifest.json`; Firefox erhält `manifests/firefox.json` als `manifest.json` im Paket. Beide teilen dieselben Sounddateien, Einstellungen und die Audioengine; der Adapter nutzt Chrome-Offscreen bzw. die Firefox-Event-Page.
 
-## Pigeon Life (0.4.0)
+## Living Flock (0.5.0)
 
-Gustav, Frieda und Hugo besitzen individuelle Stimmlagen, Lautstärken, Positionen, Flugwahrscheinlichkeiten und Ruhezeiten. Automatische Begegnungen wählen eine verfügbare Taube gewichtet aus. Das Popup zeigt geschätzte Zustände; die Simulation wird nur bei Ereignissen fortgeschrieben und bleibt sessionlokal. Probehören bleibt unabhängig. Keine zusätzlichen Berechtigungen oder Audiodateien.
+Gustav, Frieda und Hugo behalten ihre individuellen Stimmen und Charaktere.
+Sie sind nicht nur zufällige Klangprofile: Die kleine Simulation berücksichtigt
+Neugier, Aufregung, Müdigkeit, Aufenthaltsort und vorherige Begegnungen.
+
+- **Gustav** bleibt eher gemütlich, ruht länger und reagiert häufiger auf andere Tauben.
+- **Frieda** ist neugierig und gesellig; Browserimpulse können sie besonders leicht anlocken.
+- **Hugo** ist lebhafter, fliegt öfter und erholt sich schneller.
+
+Jede Begegnung kann die Position, Entfernung und Stimmung verändern. Müdigkeit
+und Aufregung klingen mit der Zeit ab, ohne dass dafür ständig gerechnet
+werden muss. Eine Taube kann sich nähern, entfernen oder vorbeifliegen;
+gelegentlich ist ein Flügelschlag statt eines Gurrens zu hören.
+Die Entfernung beeinflusst Lautstärke und Klangfarbe, die Position den Stereoklang.
+
+Manchmal antwortet eine andere verfügbare Taube nach dem Ende eines Gurrens
+und einer kurzen natürlichen Pause (ca. 1,8–5 s zusätzlich zur geschätzten
+Wiedergabezeit). Wiederholte Begegnungen erhöhen die gegenseitige Vertrautheit.
+Pro Ruf gibt es höchstens eine Antwort, keine Antwortketten und keine
+Überlagerungen. Antworten sind eigenständiges Taubenverhalten: Bei
+Eigenständigkeit 0 % oder deaktivierten eigenständigen Tauben gibt es keine.
+Einzelne Antworten dürfen den allgemeinen Mindestabstand unterschreiten.
+Wird der Hintergrundprozess beendet, kann eine Antwort ausfallen; sie wird
+nicht nachgeholt.
+
+Das Popup zeigt geschätzten Zustand, Stimmung, Aufenthaltsort sowie den
+letzten Gesprächspartner. Das Gedächtnis besteht nur aus kleinen Zustandswerten
+pro Taube und begrenzten Vertrautheitszählern für die drei Tauben; keine
+Verlaufslisten. Es bleibt innerhalb einer Browsersitzung und startet bei
+einer neuen Sitzung frisch.
 
 ## Funktionen
 
 - 39 Gurr-Ausschnitte (36 neue aus der bereitgestellten Tonspur, drei bisherige) sowie ein separater synthetischer Flügeleffekt.
 - Browseraktionen geben nur gelegentliche Impulse; der Klangtyp ist unabhängig vom jeweiligen Ereignis.
-- Zufällige Reaktion zwischen 0,5 Sekunden und dem einstellbaren Maximum (Standard 4 s; 0 deaktiviert die Verzögerung).
+- Zulässige Browserimpulse werden direkt verarbeitet, ohne künstliche Reaktionsverzögerung. Der frühere Verzögerungsregler wird beim Update entfernt; die übrigen Einstellungen bleiben erhalten.
 - Eigenständige Tauben gurren oder fliegen auch ohne Browseraktion, wenn der Browser im Vordergrund und das Gerät aktiv ist.
 - Aktivität (0–100 %) regelt Impulswahrscheinlichkeit, Mindestabstand und Häufigkeit; 0 bedeutet Ruhe.
 - Eigenständigkeit (0–100 %) verschiebt die Aktivität von Interaktionen hin zu autonomen Geräuschen. Standard 70 %. Bei 0 % gibt es keine autonomen Geräusche, bei 100 % keine automatischen Interaktionsreaktionen.
-- Es wird höchstens eine verzögerte Reaktion reserviert. Weitere Ereignisse werden verworfen. Laufende Sounds werden nicht überlagert oder unterbrochen, außer beim bewussten Ausschalten oder Stummschalten.
+- Laufende Sounds werden nicht überlagert oder unterbrochen, außer beim bewussten Ausschalten oder Stummschalten. Nicht zulässige Impulse werden verworfen, nicht aufgestaut. Höchstens eine kurze soziale Antwort kann geplant sein.
 - Zufällige Klangauswahl unter Ausschluss der letzten fünf Gurr-Ausschnitte (getrennt vom Schalter für Tonhöhenvariation).
 - Stereo-Panning, Lautstärkekurve, Tiefpass für Entfernung und stilisierter Dopplereffekt über kontinuierliche Tonhöhenänderung.
 - Individuelle Ereignisschalter, Lautstärke und Hauptschalter; direkte Klangproben auch bei ausgeschaltetem Hauptschalter (nicht bei Lautstärke 0).
 - Einstellungen aus v0.1.0 werden übernommen; die bisherigen Aktivitätsstufen werden in Prozentwerte übersetzt.
 
-Browser-Alarme können bei Energiesparmodus oder Schlaf verzögert werden. Kurze Reaktionen werden absichtlich nicht nachgeholt, wenn der Hintergrundprozess beendet wird. Doppler ist bewusst hörbar stilisiert, keine physikalisch exakte Flugsimulation.
+Browser-Alarme können bei Energiesparmodus oder Schlaf verzögert werden. Soziale Antworten werden absichtlich nicht nachgeholt, wenn der Hintergrundprozess beendet wurde oder die Antwort zu spät wäre. Doppler ist bewusst hörbar stilisiert, keine physikalisch exakte Flugsimulation.
 
 ## Datenschutz und Ressourcen
 
-Keine Server, Analytik, KI-Aufrufe, Host-Berechtigungen oder Zugriff auf Seiteninhalte. Das Popup legt ausschließlich Einstellungen im lokalen Erweiterungsspeicher ab; die letzte Wiedergabezeit und die letzten fünf Sound-IDs werden sessionlokal gespeichert. Berechtigungen: storage (Einstellungen), alarms (Zufallsflüge), offscreen (nur Chrome, Audio), idle (Inaktivität), downloads (Abschluss), bookmarks (Erstellung). URLs und Dateinamen werden nicht gespeichert oder übermittelt. Quellenlinks im Popup öffnen nur auf Wunsch externe Webseiten.
+Keine Server, Analytik, KI-Aufrufe, Host-Berechtigungen oder Zugriff auf Seiteninhalte. Das Popup legt ausschließlich Einstellungen im lokalen Erweiterungsspeicher ab; die letzte Wiedergabezeit, die letzten fünf Sound-IDs und der begrenzte Taubenzustand werden sessionlokal gespeichert. Berechtigungen: storage (Einstellungen), alarms (Zufallsflüge), offscreen (nur Chrome, Audio), idle (Inaktivität), downloads (Abschluss), bookmarks (Erstellung). URLs und Dateinamen werden nicht gespeichert oder übermittelt. Quellenlinks im Popup öffnen nur auf Wunsch externe Webseiten.
 
-Chrome nutzt einen ereignisgesteuerten Service Worker und ein automatisch beendetes Offscreen-Dokument. Firefox nutzt eine nicht persistente Hintergrundseite und spielt Audio dort direkt ab. Keine dauerhafte Schleife, keine npm-Abhängigkeiten zur Laufzeit. Klicks, Scrollen und Seitenfehler werden absichtlich nicht überwacht, um Webseitenzugriff zu vermeiden.
+Chrome nutzt einen ereignisgesteuerten Service Worker und ein automatisch beendetes Offscreen-Dokument. Firefox nutzt eine nicht persistente Hintergrundseite und spielt Audio dort direkt ab. Keine dauerhafte Schleife, keine npm-Abhängigkeiten zur Laufzeit. Der Taubenzustand wird bei Ereignissen und beim Öffnen des Popups berechnet; nur während des geöffneten Popups wird die Anzeige alle zwei Sekunden aktualisiert. Pro sozialer Antwort ist höchstens ein kurzer einmaliger Timer aktiv. Klicks, Scrollen und Seitenfehler werden absichtlich nicht überwacht, um Webseitenzugriff zu vermeiden.
 
 ## Entwicklung
 
@@ -61,4 +89,4 @@ Nach Änderungen Chrome unter chrome://extensions aktualisieren; Firefox-Paket n
 
 - Mehr echte Stadttaubenaufnahmen und natürliche Flügelgeräusche.
 - Optionaler Interaktionsmodus für Scrollen oder Klicks mit separater Seitenberechtigung.
-- Taubenpersönlichkeiten und tägliche Statistik.
+- Optionaler Tagesrhythmus, weitere Tauben und lokale Begegnungsstatistik.

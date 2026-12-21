@@ -1,4 +1,4 @@
-import {FLOCK,birdStatus} from './flock.js';
+import {FLOCK,birdStatus,birdView,birdLocation} from './flock.js';
 import {api} from './browser-api.js';
 import {EVENTS,settings,cooldown} from './config.js';
 const $=id=>document.getElementById(id);
@@ -17,11 +17,11 @@ for(const [key,[label]] of Object.entries(EVENTS)){
   line.append(input,document.createTextNode(label));$('events').append(line);
 }
 function updateHint(){
-  $('levelHint').textContent=cfg.activity===0?'Tauben ruhen': 'Mindestens '+Math.round(cooldown(cfg)/1000)+' s zwischen automatischen Geräuschen';
+  $('levelHint').textContent=cfg.activity===0?'Tauben ruhen': 'Mindestens '+Math.round(cooldown(cfg)/1000)+' s zwischen unabhängigen Rufen (Taubenantworten ausgenommen)';
 }
-for(const key of ['volume','activity','independence','maxDelay']){
+for(const key of ['volume','activity','independence']){
   const input=$(key),value=$(key+'Value');
-  const update=()=>{value.textContent=cfg[key]+(key==='maxDelay'?' s':' %');updateHint();};
+  const update=()=>{value.textContent=cfg[key]+' %';updateHint();};
   input.value=cfg[key];update();
   input.addEventListener('input',()=>{cfg[key]=Number(input.value);update();save();});
 }
@@ -39,5 +39,24 @@ for(const button of buttons)button.addEventListener('click',async()=>{
   }catch(error){$('status').textContent=error.message;}finally{buttons.forEach(b=>b.disabled=false);}
 });
 
-async function showFlock(){const {flock={}}=await api.storage.session.get('flock');const el=$('flock');el.replaceChildren();for(const b of FLOCK){const row=document.createElement('div');row.className='between';const name=document.createElement('span');name.textContent=b.name+' · '+b.trait;const status=document.createElement('span');status.textContent=birdStatus(b,flock);row.append(name,status);el.append(row);}}
-showFlock().catch(console.warn);const flockTimer=setInterval(()=>showFlock().catch(console.warn),2000);window.addEventListener('pagehide',()=>clearInterval(flockTimer));
+async function showFlock(){
+  const {flock={}}=await api.storage.session.get('flock');
+  const el=$('flock'),now=Date.now();
+  el.replaceChildren();
+  for(const b of FLOCK){
+    const row=document.createElement('div');row.className='bird';
+    const title=document.createElement('div');title.className='between';
+    const name=document.createElement('strong');name.textContent=b.name+' · '+b.trait;
+    const status=document.createElement('span');status.textContent=birdStatus(b,flock,now);
+    title.append(name,status);
+    const details=document.createElement('p');details.className='hint';
+    const v=birdView(b,flock,now);
+    details.textContent=v.mood+' · '+birdLocation(b,flock,now);
+    const partner=FLOCK.find(other=>other.id===v.lastPartner);
+    if(partner)details.textContent+=' · zuletzt mit '+partner.name;
+    row.append(title,details);el.append(row);
+  }
+}
+showFlock().catch(console.warn);
+const flockTimer=setInterval(()=>showFlock().catch(console.warn),2000);
+window.addEventListener('pagehide',()=>clearInterval(flockTimer));

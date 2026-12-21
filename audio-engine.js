@@ -4,6 +4,8 @@ import {api} from './browser-api.js';
 let ctx, playing=new Set(), generation=0, loading=false;
 const buffers=new Map();
 const rand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const bounded=(value,min,max,fallback)=>Number.isFinite(value)?clamp(value,min,max):fallback;
 async function buffer(name){
   if(!buffers.has(name)){
     const response=await fetch(api.runtime.getURL('sounds/'+name+'.ogg'));
@@ -18,7 +20,7 @@ export function stop(){
   for(const node of playing){try{node.stop();}catch{}}
   playing.clear();
 }
-function voice(sample,cfg,{flight=false,dir=1,rate=1,level=1,start=0,position=null}={}){
+function voice(sample,cfg,{flight=false,dir=1,rate=1,level=1,start=0,position=null,movement=null}={}){
   const src=ctx.createBufferSource(), gain=ctx.createGain(), pan=ctx.createStereoPanner(), filter=ctx.createBiquadFilter();
   src.buffer=sample;
   const t=ctx.currentTime+.035+start;
@@ -34,7 +36,7 @@ function voice(sample,cfg,{flight=false,dir=1,rate=1,level=1,start=0,position=nu
     src.playbackRate.linearRampToValueAtTime(rate,t+duration*.48);
     src.playbackRate.linearRampToValueAtTime(rate*(1-pitch),t+duration);
     const side=cfg.stereo?dir*.92:0;
-    pan.pan.setValueAtTime(-side,t);
+    pan.pan.setValueAtTime(cfg.stereo?-side:0,t);
     pan.pan.linearRampToValueAtTime(side,t+duration);
     gain.gain.linearRampToValueAtTime(peak*.08,t+duration*.18);
     gain.gain.linearRampToValueAtTime(peak,t+duration*.48);
@@ -44,17 +46,27 @@ function voice(sample,cfg,{flight=false,dir=1,rate=1,level=1,start=0,position=nu
     filter.frequency.exponentialRampToValueAtTime(6000,t+duration*.45);
     filter.frequency.exponentialRampToValueAtTime(850,t+duration);
   }else{
-    pan.pan.value=cfg.stereo?(position??(cfg.variation?rand(-.34,.34):0)):0;
+    const startPan=cfg.stereo?(movement?.panFrom??position??(cfg.variation?rand(-.34,.34):0)):0;
+    const endPan=cfg.stereo?(movement?.panTo??startPan):0;
+    pan.pan.setValueAtTime(startPan,t);
+    pan.pan.linearRampToValueAtTime(endPan,t+duration);
+    const from=movement?.distanceFrom??0,to=movement?.distanceTo??from;
+    const attenuation=d=>1-.52*d;
+    const cutoff=d=>18000*Math.pow(.19,d);
+    filter.frequency.setValueAtTime(cutoff(from),t);
+    filter.frequency.exponentialRampToValueAtTime(cutoff(to),t+duration);
     const fadeIn=Math.min(.8,duration*.35), fadeOut=Math.min(1.2,duration*.45);
-    gain.gain.linearRampToValueAtTime(peak,t+fadeIn);
-    gain.gain.setValueAtTime(peak,t+duration-fadeOut);
+    gain.gain.linearRampToValueAtTime(peak*attenuation(from),t+fadeIn);
+    gain.gain.linearRampToValueAtTime(peak*attenuation(to),t+duration-fadeOut);
     gain.gain.linearRampToValueAtTime(0,t+duration);
   }
   src.connect(filter).connect(pan).connect(gain).connect(ctx.destination);
   playing.add(src);
   src.onended=()=>{playing.delete(src);src.disconnect();filter.disconnect();pan.disconnect();gain.disconnect();};
   src.start(t);
-  src.stop(t+duration*1.1+.05);
+  const end=t+duration*1.1+.05;
+  src.stop(end);
+  return Math.ceil((end-ctx.currentTime)*1000);
 }
 export async function play(kind,raw,sample){
   if(playing.size||loading)return {ok:true,busy:true};
@@ -68,12 +80,18 @@ export async function play(kind,raw,sample){
     if(ctx.state!=='running')throw new Error('AudioContext nicht aktiv');
     const choice=SAMPLES.includes(sample)?sample:'dove';
     const bird=FLOCK.find(b=>b.id===raw.birdId);
-    const base=(bird?.rate??1)*(cfg.variation?rand(.93,1.08):1);
-    const dir=Math.random()<.5?-1:1;
-    const clip=await buffer(kind==='flap'?'wings':choice);
+    const v=bird&&raw.birdVoice;
+    const movement=v?{
+      panFrom:bounded(v.panFrom,-1,1,bird.pan),panTo:bounded(v.panTo,-1,1,bird.pan),
+      distanceFrom:bounded(v.distanceFrom,0,1,bird.distance),distanceTo:bounded(v.distanceTo,0,1,bird.distance)
+    }:null;
+    const base=(bird?.rate??1)*(cfg.variation?rand(.93,1.08)*bounded(v?.rateScale,.90,1.10,1):1);
+    const level=(bird?.level??.9)*bounded(v?.levelScale,.75,1,1);
+    const dir=v?.direction===-1?-1:v?.direction===1?1:Math.random()<.5?-1:1;
+    const clip=await buffer(kind==='flap'||(kind==='flight'&&v?.wings)?'wings':choice);
     if(token!==generation)return {ok:true,busy:true};
     // A single voice per encounter, even during a flyby: never stack calls.
-    voice(clip,cfg,{flight:kind==='flight'||kind==='flap',dir,rate:base,level:bird?.level??.9,position:bird?.pan??null});
-    return {ok:true};
+    const durationMs=voice(clip,cfg,{flight:kind==='flight'||kind==='flap',dir,rate:base,level,position:bird?.pan??null,movement});
+    return {ok:true,durationMs};
   }finally{loading=false;}
 }

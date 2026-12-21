@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 – 2026-12-21 (Living Flock)
+
+- Künstliche Reaktionsverzögerung und Einstellungsregler entfernt; bestehende Einstellungen migriert.
+- Ereignisgesteuerte Taubenstimmungen, Müdigkeit und Erholung, individuelles Gedächtnis und räumliche Bewegungen.
+- Gelegentliche, begrenzte soziale Antworten mit Vertrautheit zwischen den drei Tauben; keine überlappenden Rufe oder Antwortketten.
+- Entfernung verändert Lautstärke und Tiefpass; Vorbeiflüge nutzen gelegentlich den vorhandenen Flügelsound.
+- Zustandsübersicht mit Stimmung, Aufenthaltsort und Gesprächspartnern.
+- Keine zusätzlichen Berechtigungen, Audiodateien oder Laufzeitabhängigkeiten. Beide Manifest-V3-Builds und bestehende Audio-Fades bleiben erhalten.
+- Tests für direkte Reaktionen, soziale Antworten, Ruhephasen, Klangparameter und beide Browserpakete.
+
 ## 0.4.0 – 2026-12-21
 
 - Drei individuelle Tauben mit Stimmen, Aktivität, Flugwahrscheinlichkeit und Ruhezeiten.
