@@ -1,3 +1,4 @@
+import {FLOCK} from './flock.js';
 import {settings,SAMPLES} from './config.js';
 import {api} from './browser-api.js';
 let ctx, playing=new Set(), generation=0, loading=false;
@@ -17,7 +18,7 @@ export function stop(){
   for(const node of playing){try{node.stop();}catch{}}
   playing.clear();
 }
-function voice(sample,cfg,{flight=false,dir=1,rate=1,level=1,start=0}={}){
+function voice(sample,cfg,{flight=false,dir=1,rate=1,level=1,start=0,position=null}={}){
   const src=ctx.createBufferSource(), gain=ctx.createGain(), pan=ctx.createStereoPanner(), filter=ctx.createBiquadFilter();
   src.buffer=sample;
   const t=ctx.currentTime+.035+start;
@@ -43,7 +44,7 @@ function voice(sample,cfg,{flight=false,dir=1,rate=1,level=1,start=0}={}){
     filter.frequency.exponentialRampToValueAtTime(6000,t+duration*.45);
     filter.frequency.exponentialRampToValueAtTime(850,t+duration);
   }else{
-    pan.pan.value=cfg.stereo&&cfg.variation?rand(-.34,.34):0;
+    pan.pan.value=cfg.stereo?(position??(cfg.variation?rand(-.34,.34):0)):0;
     const fadeIn=Math.min(.8,duration*.35), fadeOut=Math.min(1.2,duration*.45);
     gain.gain.linearRampToValueAtTime(peak,t+fadeIn);
     gain.gain.setValueAtTime(peak,t+duration-fadeOut);
@@ -66,12 +67,13 @@ export async function play(kind,raw,sample){
     await ctx.resume();
     if(ctx.state!=='running')throw new Error('AudioContext nicht aktiv');
     const choice=SAMPLES.includes(sample)?sample:'dove';
-    const base=cfg.variation?rand(.93,1.08):1;
+    const bird=FLOCK.find(b=>b.id===raw.birdId);
+    const base=(bird?.rate??1)*(cfg.variation?rand(.93,1.08):1);
     const dir=Math.random()<.5?-1:1;
     const clip=await buffer(kind==='flap'?'wings':choice);
     if(token!==generation)return {ok:true,busy:true};
     // A single voice per encounter, even during a flyby: never stack calls.
-    voice(clip,cfg,{flight:kind==='flight'||kind==='flap',dir,rate:base,level:.9});
+    voice(clip,cfg,{flight:kind==='flight'||kind==='flap',dir,rate:base,level:bird?.level??.9,position:bird?.pan??null});
     return {ok:true};
   }finally{loading=false;}
 }

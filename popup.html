@@ -2,6 +2,7 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gurr.js</title><link rel="stylesheet" href="popup.css"></head>
 <body><header><img src="icons/48.png" alt=""><div><h1>Gurr.js</h1><p>Dein Browser hat jetzt Tauben.</p></div><label class="switch" title="Aktiv"><input type="checkbox" id="enabled" aria-label="Erweiterung aktiv"><span></span></label></header>
 <main>
+<section><h2>Deine Tauben</h2><div id="flock"></div><p class="hint">Zustände sind eine kleine Simulation.</p></section>
 <section><div class="between"><label for="volume">Lautstärke</label><output id="volumeValue">35 %</output></div><input id="volume" type="range" min="0" max="100">
 <div class="between"><label for="activity">Taubenaktivität</label><output id="activityValue"></output></div><input id="activity" type="range" min="0" max="100">
 <div class="between"><label for="independence">Eigenständigkeit</label><output id="independenceValue"></output></div><input id="independence" type="range" min="0" max="100"><p class="hint">0 % reagiert nur auf Aktionen · 100 % lebt unabhängig</p>
@@ -10,4 +11,4 @@
 <section><h2>Interaktionen</h2><div id="events"></div></section>
 <section><h2>Akustik</h2><label class="check"><input id="stereo" type="checkbox"> Räumlicher Stereoklang</label><label class="check"><input id="doppler" type="checkbox"> Dopplereffekt</label><label class="check"><input id="variation" type="checkbox"> Leichte Tonhöhenvariation</label></section>
 <section><h2>Probehören</h2><div class="buttons"><button data-sound="coo">Gurren</button><button data-sound="flight">Vorbeiflug</button><button data-sound="flap">Flügel</button></div><p role="status" id="status"></p></section>
-</main><footer><span>v0.3.0 · lokal &amp; offline</span><a href="credits.html" target="_blank">Soundquellen</a></footer><script type="module" src="popup.js"></script></body></html>
+</main><footer><span>v0.4.0 · lokal &amp; offline</span><a href="credits.html" target="_blank">Soundquellen</a></footer><script type="module" src="popup.js"></script></body></html>

@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {FLOCK,chooseBird,birdKind,encounter,birdStatus} from '../flock.js';
+test('individual birds and rest',()=>{const b=chooseBird({},100,()=>0);assert.equal(b.id,'gustav');const s=encounter({},b,'coo',100);assert.equal(birdStatus(b,s,101),'Gurren');assert.equal(birdStatus(b,s,7000),'Ruhen');assert.notEqual(chooseBird(s,7000,()=>0).id,b.id);assert.equal(birdStatus(b,s,100000),'Lauschen');});
+test('all resting and flight traits',()=>{let s={};for(const b of FLOCK)s=encounter(s,b,'flight',100);assert.equal(chooseBird(s,101),null);assert.equal(birdKind(FLOCK[0],()=>.2),'coo');assert.equal(birdKind(FLOCK[2],()=>.2),'flight');});

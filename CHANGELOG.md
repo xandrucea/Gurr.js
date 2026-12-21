@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 – 2026-12-21
+
+- Drei individuelle Tauben mit Stimmen, Aktivität, Flugwahrscheinlichkeit und Ruhezeiten.
+- Ereignisgesteuerte Auswahl und Zustandsanzeige im Popup.
+- Gemeinsame Codebasis und unveränderte Sounddateien und Fades.
+
 ## 0.3.0 – 2026-12-21
 
 - Chrome und Firefox (Desktop, ab 140) aus gemeinsamer Manifest-V3-Codebasis.

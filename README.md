@@ -25,6 +25,10 @@ Temporäre Add-ons werden beim Neustart von Firefox entfernt. Für eine dauerhaf
 
 `npm run build` (Node.js und Python 3; alternativ direkt `python3 tools/build.py`). Die beiden ZIPs entstehen im Ordner `dist/`. Das Skript benötigt keine Drittanbieterpakete und schreibt ausschließlich die notwendigen Erweiterungsdateien hinein. Chrome verwendet das Stammmanifest `manifest.json`; Firefox erhält `manifests/firefox.json` als `manifest.json` im Paket. Beide teilen dieselben Sounddateien, Einstellungen und die Audioengine; der Adapter nutzt Chrome-Offscreen bzw. die Firefox-Event-Page.
 
+## Pigeon Life (0.4.0)
+
+Gustav, Frieda und Hugo besitzen individuelle Stimmlagen, Lautstärken, Positionen, Flugwahrscheinlichkeiten und Ruhezeiten. Automatische Begegnungen wählen eine verfügbare Taube gewichtet aus. Das Popup zeigt geschätzte Zustände; die Simulation wird nur bei Ereignissen fortgeschrieben und bleibt sessionlokal. Probehören bleibt unabhängig. Keine zusätzlichen Berechtigungen oder Audiodateien.
+
 ## Funktionen
 
 - 39 Gurr-Ausschnitte (36 neue aus der bereitgestellten Tonspur, drei bisherige) sowie ein separater synthetischer Flügeleffekt.

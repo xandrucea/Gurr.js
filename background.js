@@ -1,3 +1,4 @@
+import {chooseBird,birdKind,encounter} from './flock.js';
 import {EVENTS,settings,active,ambient,eligible,delay,reactionDelay,chooseKind,chooseSample,cooldown} from './config.js';
 import {api} from './browser-api.js';
 import {createAudioTransport} from './audio-transport.js';
@@ -10,7 +11,7 @@ async function schedule(cfg){
   await api.alarms.clear(ALARM);
   if(ambient(cfg))await api.alarms.create(ALARM,{delayInMinutes:delay(cfg)});
 }
-async function play(kind,cfg,automaticEvent=null){
+async function play(kind,cfg,automaticEvent=null,bird=null){
   const state=await api.storage.session.get(['recentSounds','lastSound']);
   const recent=state.recentSounds||[];
   const sample=chooseSample(recent);
@@ -19,10 +20,11 @@ async function play(kind,cfg,automaticEvent=null){
     cfg=await getSettings();
     if(!active(cfg)||!cfg.events[automaticEvent]||(automaticEvent==='random'?!ambient(cfg):cfg.independence===100)||!await inForeground())return false;
   }
-  const response=await transport.play(kind,cfg,sample);
+  const response=await transport.play(kind,bird?{...cfg,birdId:bird.id}:cfg,sample);
   if(response?.busy)return false;
   if(!response?.ok)throw new Error(response?.error||'Audio document unavailable');
   await api.storage.session.set({lastSound:Date.now(),recentSounds:kind==='flap'?recent:[...recent,sample].slice(-5)});
+  if(bird){const {flock={}}=await api.storage.session.get('flock');await api.storage.session.set({flock:encounter(flock,bird,kind)});}
   return true;
 }
 function enqueue(task){
@@ -41,7 +43,9 @@ async function dispatch(name){
   if(!active(cfg)||!cfg.events[name]||(name==='random'?!ambient(cfg):cfg.independence===100)||!await inForeground())return;
   const last=(await api.storage.session.get('lastSound')).lastSound||0;
   if(Date.now()-last<cooldown(cfg))return;
-  await play(chooseKind(),cfg,name);
+  const {flock={}}=await api.storage.session.get('flock');
+  const bird=chooseBird(flock);
+  if(bird)await play(birdKind(bird),cfg,name,bird);
 }
 function event(name){
   return enqueue(async()=>{

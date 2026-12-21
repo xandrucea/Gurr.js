@@ -1,3 +1,4 @@
+import {FLOCK,birdStatus} from './flock.js';
 import {api} from './browser-api.js';
 import {EVENTS,settings,cooldown} from './config.js';
 const $=id=>document.getElementById(id);
@@ -37,3 +38,6 @@ for(const button of buttons)button.addEventListener('click',async()=>{
     $('status').textContent=result.busy?'Eine Taube ist gerade zu hören.':'Taube in Aktion!';
   }catch(error){$('status').textContent=error.message;}finally{buttons.forEach(b=>b.disabled=false);}
 });
+
+async function showFlock(){const {flock={}}=await api.storage.session.get('flock');const el=$('flock');el.replaceChildren();for(const b of FLOCK){const row=document.createElement('div');row.className='between';const name=document.createElement('span');name.textContent=b.name+' · '+b.trait;const status=document.createElement('span');status.textContent=birdStatus(b,flock);row.append(name,status);el.append(row);}}
+showFlock().catch(console.warn);const flockTimer=setInterval(()=>showFlock().catch(console.warn),2000);window.addEventListener('pagehide',()=>clearInterval(flockTimer));
