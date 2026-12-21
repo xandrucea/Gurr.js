@@ -1,5 +1,6 @@
 import {chooseBird,planEncounter,encounter,chooseReply} from './flock.js';
-import {settings,active,ambient,eligible,delay,chooseSample} from './config.js';
+import {settings,active,ambient,eligible,chooseSample} from './config.js';
+import {environmentMode,environmentDelay,effectiveSettings,transitionEnvironment,environmentAudio,environmentView} from './environment.js';
 import {api} from './browser-api.js';
 import {createAudioTransport} from './audio-transport.js';
 import * as localEngine from './audio-engine.js';
@@ -7,9 +8,9 @@ const transport=createAudioTransport(api,localEngine);
 const ALARM='pigeon-flight';
 let queue=Promise.resolve(),reply=null;
 const getSettings=async()=>settings((await api.storage.local.get('config')).config);
-async function schedule(cfg){
+async function schedule(cfg,scene){
   await api.alarms.clear(ALARM);
-  if(ambient(cfg))await api.alarms.create(ALARM,{delayInMinutes:delay(cfg)});
+  if(ambient(scene.effective))await api.alarms.create(ALARM,{delayInMinutes:environmentDelay(cfg,scene.mode)});
 }
 function enqueue(task){
   const next=queue.then(task);
@@ -19,22 +20,41 @@ function enqueue(task){
 function cancelReply(){
   if(reply){clearTimeout(reply.timer);reply=null;}
 }
-async function inForeground(){
-  return (await api.idle.queryState(60)==='active')&&(await api.windows.getLastFocused())?.focused===true;
+async function refresh(cfg,{reschedule=false}={}){
+  const idle=await api.idle.queryState(60);
+  const focused=idle==='active'&&(await api.windows.getLastFocused())?.focused===true;
+  const mode=environmentMode(idle,focused);
+  const {environment:previous}=await api.storage.session.get('environment');
+  const environment=transitionEnvironment(previous,cfg,mode);
+  const effective=effectiveSettings(cfg,mode);
+  if(environment!==previous){
+    await api.storage.session.set({environment});
+    if(environment.tracks!==previous?.tracks)await transport.environment(environmentAudio(environment));
+  }
+  if(!ambient(effective))cancelReply();
+  if(mode==='locked'||(mode!=='foreground'&&!cfg.backgroundEnabled)){
+    if(previous?.mode!==mode||previous?.signature!==environment.signature)await transport.stop();
+  }
+  if(reschedule||environment!==previous)await schedule(cfg,{mode,effective});
+  return {mode,environment,effective};
 }
-function allowed(cfg,name){
-  return active(cfg)&&(name==='random'||name==='reply'?ambient(cfg):cfg.events[name]&&cfg.independence<100);
+function allowed(cfg,name,scene){
+  return active(cfg)&&(name==='random'||name==='reply'?ambient(scene.effective):
+    scene.mode==='foreground'&&cfg.events[name]&&cfg.independence<100);
 }
 async function play(kind,cfg,automaticEvent=null,bird=null,plan=null,partner=null){
   const state=await api.storage.session.get(['recentSounds','lastSound','flock']);
   const recent=state.recentSounds||[];
   const sample=chooseSample(recent);
   await transport.prepare();
+  let scene;
   if(automaticEvent){
     cfg=await getSettings();
-    if(!allowed(cfg,automaticEvent)||!await inForeground())return false;
+    scene=await refresh(cfg);
+    if(!allowed(cfg,automaticEvent,scene))return false;
   }
-  const response=await transport.play(kind,bird?{...cfg,birdId:bird.id,birdVoice:plan.voice}:cfg,sample);
+  const response=await transport.play(kind,bird?{...cfg,birdId:bird.id,birdVoice:plan.voice,
+    birdEnvironment:environmentView(scene.environment,bird.id)}:cfg,sample);
   if(response?.busy)return false;
   if(!response?.ok)throw new Error(response?.error||'Audio document unavailable');
   cancelReply();
@@ -44,7 +64,7 @@ async function play(kind,cfg,automaticEvent=null,bird=null,plan=null,partner=nul
   if(bird)update.flock=encounter(state.flock||{},bird,plan,now,durationMs,partner);
   await api.storage.session.set(update);
   if(bird&&kind==='coo'&&automaticEvent!=='reply'){
-    const chosen=chooseReply(update.flock,bird,cfg,now+durationMs);
+    const chosen=chooseReply(update.flock,bird,scene.effective,now+durationMs);
     if(chosen)scheduleReply(chosen,bird,now,durationMs);
   }
   return true;
@@ -59,8 +79,8 @@ function scheduleReply(bird,caller,lastSound,durationMs){
       if(reply!==task)return;
       reply=null;
       if(Date.now()>task.due+5000)return;
-      const cfg=await getSettings();
-      if(!ambient(cfg)||!await inForeground())return;
+      const cfg=await getSettings(),scene=await refresh(cfg);
+      if(!ambient(scene.effective))return;
       const state=await api.storage.session.get(['lastSound','flock']);
       if(state.lastSound!==lastSound)return;
       const flock=state.flock||{},now=Date.now();
@@ -72,11 +92,12 @@ function scheduleReply(bird,caller,lastSound,durationMs){
 }
 function event(name){
   return enqueue(async()=>{
-    const cfg=await getSettings();
-    if(!allowed(cfg,name)||!await inForeground())return;
+    const cfg=await getSettings(),scene=await refresh(cfg);
+    if(!allowed(cfg,name,scene))return;
     const state=await api.storage.session.get(['lastSound','flock']);
     const now=Date.now();
-    if(!eligible(cfg,name,state.lastSound||0,now))return;
+    if(!eligible(scene.effective,name,state.lastSound||0,now))return;
+    if(name==='random'&&scene.mode==='background'&&Math.random()>=cfg.backgroundActivity/100)return;
     const flock=state.flock||{};
     const bird=chooseBird(flock,now,Math.random,name);
     if(!bird)return;
@@ -86,23 +107,28 @@ function event(name){
   });
 }
 function safeEvent(name){event(name).catch(()=>{});}
+function sceneChanged(){enqueue(async()=>refresh(await getSettings())).catch(()=>{});}
 api.runtime.onInstalled.addListener(()=>{enqueue(async()=>{
   const cfg=await getSettings();
   await api.storage.local.set({config:cfg});
-  await schedule(cfg);
+  await refresh(cfg,{reschedule:true});
 }).catch(()=>{});});
-api.runtime.onStartup.addListener(()=>{enqueue(async()=>schedule(await getSettings())).catch(()=>{});});
+api.runtime.onStartup.addListener(()=>{enqueue(async()=>refresh(await getSettings(),{reschedule:true})).catch(()=>{});});
 api.storage.onChanged.addListener((changes,area)=>{
   if(area!=='local'||!changes.config)return;
   const old=settings(changes.config.oldValue),cfg=settings(changes.config.newValue);
-  if(old.enabled!==cfg.enabled||old.activity!==cfg.activity||old.independence!==cfg.independence||old.events.random!==cfg.events.random||(old.volume===0)!==(cfg.volume===0))
-    enqueue(async()=>schedule(await getSettings())).catch(()=>{});
+  const reschedule=old.enabled!==cfg.enabled||old.activity!==cfg.activity||old.independence!==cfg.independence||
+    old.events.random!==cfg.events.random||(old.volume===0)!==(cfg.volume===0);
   if(!ambient(cfg))cancelReply();
   if(!cfg.enabled||!cfg.volume)transport.stop().catch(()=>{});
+  enqueue(async()=>refresh(await getSettings(),{reschedule})).catch(()=>{});
 });
 api.alarms.onAlarm.addListener(alarm=>{
   if(alarm.name!==ALARM)return;
-  event('random').finally(()=>enqueue(async()=>schedule(await getSettings()))).catch(()=>{});
+  // A stale wake-up alarm must not become a catch-up sound.
+  const late=Number.isFinite(alarm.scheduledTime)&&Date.now()-alarm.scheduledTime>5000;
+  const task=late?Promise.resolve():event('random');
+  task.finally(()=>enqueue(async()=>refresh(await getSettings(),{reschedule:true}))).catch(()=>{});
 });
 api.tabs.onCreated.addListener(()=>safeEvent('open'));
 api.tabs.onRemoved.addListener((_id,info)=>{if(!info.isWindowClosing)safeEvent('close');});
@@ -110,8 +136,8 @@ api.tabs.onActivated.addListener(()=>safeEvent('switch'));
 api.downloads.onChanged.addListener(delta=>{if(delta.state?.current==='complete')safeEvent('download');});
 api.bookmarks.onCreated.addListener((_id,node)=>{if(node.url)safeEvent('bookmark');});
 api.idle.setDetectionInterval(60);
-api.idle.onStateChanged.addListener(state=>{if(state==='active')safeEvent('return');else cancelReply();});
-api.windows.onFocusChanged?.addListener(id=>{if(id===api.windows.WINDOW_ID_NONE)cancelReply();});
+api.idle.onStateChanged.addListener(state=>{if(state==='locked')cancelReply();sceneChanged();if(state==='active')safeEvent('return');});
+api.windows.onFocusChanged?.addListener(sceneChanged);
 api.runtime.onMessage.addListener((msg,sender,respond)=>{
   if(sender.id!==api.runtime.id||msg?.target!=='worker')return;
   if(msg.type==='preview'&&['coo','happy','flight','flap'].includes(msg.kind)){

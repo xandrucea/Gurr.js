@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 – 2026-12-21 (Beyond the Browser)
+
+- Eigenständige Rufe und soziale Antworten auch im Hintergrund und bei Inaktivität; Ruhe bei gemeldetem Sperrzustand.
+- Individuelle, reversible Lautstärke- und Tiefpassübergänge, ohne permanente Simulationsschleife.
+- Aufklappbare Umgebungseinstellungen mit Hintergrundlautstärke 59 %, Aktivität 50 %, Intervall 10 min ±5 min, Entfernen 35 s, Annähern 20 s, Inaktivitätslautstärke 10 % und Aktivität 15 %.
+- Zu spät eintreffende Alarme werden verworfen; keine künstlichen Reaktionsdelays oder nachgeholten Rufe.
+- Zwei README-Grafiken erklären das Eigenleben und die akustischen Übergänge.
+- Gemeinsame Codebasis für Chrome/Firefox, unveränderte Sounds, keine neuen Berechtigungen.
+
 ## 0.5.0 – 2026-12-21 (Living Flock)
 
 - Künstliche Reaktionsverzögerung und Einstellungsregler entfernt; bestehende Einstellungen migriert.

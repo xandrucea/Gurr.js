@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="510" viewBox="0 0 960 510" role="img" aria-labelledby="title desc">
+  <title id="title">Gurr.js – drei Tauben, ein Eigenleben</title>
+  <desc id="desc">Gustav, Frieda und Hugo unterscheiden sich in Stimme, Ruhezeit und Neugier. Rufe können von einer anderen Taube beantwortet werden; danach erholen sie sich und ihre Position und Stimmung ändern sich mit der Zeit.</desc>
+  <defs>
+    <g id="bird">
+      <path d="M8 50 Q-13 65 -34 59 L-20 45 Q-34 40 -40 29 L-6 34 Q12 12 41 22 Q39 4 57 0 Q76 -3 80 15 L91 21 L80 26 Q75 55 42 60 Q21 65 8 50Z" fill="currentColor"/>
+      <path d="M0 39 Q20 25 47 36 Q33 53 7 52Z" fill="#fff" opacity=".27"/>
+      <path d="M44 21 Q53 31 70 27 L66 42 Q50 36 44 21Z" fill="#84b4a0" opacity=".85"/>
+      <circle cx="69" cy="12" r="3" fill="#fff"/><circle cx="69" cy="12" r="1.5" fill="#18382f"/>
+      <path d="M28 59 l-3 10 m14 -10 l2 10 m-22 0 h13 m3 0 h13" fill="none" stroke="#ad766e" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto-start-reverse"><path d="M0 0 L6 3 L0 6Z" fill="#81978c"/></marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="508" rx="24" fill="#f3f6f2" stroke="#d8e2d9"/>
+  <g font-family="system-ui,Arial,sans-serif" fill="#243a31">
+    <text x="36" y="43" font-size="24" font-weight="700">Ein kleiner Schwarm mit Gedächtnis</text>
+    <text x="36" y="69" font-size="15" fill="#52675e">Drei unterschiedliche Persönlichkeiten, ein gemeinsamer Lebensraum.</text>
+    <g transform="translate(30 94)">
+      <rect width="286" height="220" rx="16" fill="#fff" stroke="#dbe5dc"/>
+      <g transform="translate(115 21) scale(1.05)" color="#697e88"><use href="#bird"/></g>
+      <text x="143" y="118" text-anchor="middle" font-size="21" font-weight="700">Gustav</text>
+      <text x="143" y="143" text-anchor="middle" font-size="16" fill="#52675e">Gemütlich · tiefe Stimme</text>
+      <text x="143" y="176" text-anchor="middle" font-size="14">Längere Ruhephasen</text>
+      <text x="143" y="198" text-anchor="middle" font-size="14">Geringere Flugneigung</text>
+    </g>
+    <g transform="translate(337 94)">
+      <rect width="286" height="220" rx="16" fill="#fff" stroke="#dbe5dc"/>
+      <g transform="translate(115 21) scale(1.05)" color="#788b84"><use href="#bird"/></g>
+      <text x="143" y="118" text-anchor="middle" font-size="21" font-weight="700">Frieda</text>
+      <text x="143" y="143" text-anchor="middle" font-size="16" fill="#52675e">Neugierig · gesellig</text>
+      <text x="143" y="176" text-anchor="middle" font-size="14">Reagiert leichter auf Impulse</text>
+      <text x="143" y="198" text-anchor="middle" font-size="14">Nähert sich schneller</text>
+    </g>
+    <g transform="translate(644 94)">
+      <rect width="286" height="220" rx="16" fill="#fff" stroke="#dbe5dc"/>
+      <g transform="translate(115 21) scale(1.05)" color="#566c7b"><use href="#bird"/></g>
+      <text x="143" y="118" text-anchor="middle" font-size="21" font-weight="700">Hugo</text>
+      <text x="143" y="143" text-anchor="middle" font-size="16" fill="#52675e">Lebhaft · höhere Stimme</text>
+      <text x="143" y="176" text-anchor="middle" font-size="14">Fliegt häufiger</text>
+      <text x="143" y="198" text-anchor="middle" font-size="14">Erholt sich schneller</text>
+    </g>
+    <path d="M173 315 V338 H787 V315 M480 315 V338" fill="none" stroke="#81978c" stroke-width="2"/>
+    <path d="M480 338 V356" fill="none" stroke="#81978c" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="30" y="365" width="900" height="110" rx="16" fill="#e1ebe4"/>
+    <g font-size="15" text-anchor="middle">
+      <text x="170" y="397" font-size="17" font-weight="700">Begegnung</text><text x="170" y="422">Ruf oder Vorbeiflug</text><text x="170" y="446">verändert Position</text>
+      <text x="480" y="397" font-size="17" font-weight="700">Soziale Antwort</text><text x="480" y="422">optional, nach 1,8–5 s Pause</text><text x="480" y="446">stärkt Vertrautheit</text>
+      <text x="790" y="397" font-size="17" font-weight="700">Ruhe &amp; Erholung</text><text x="790" y="422">Müdigkeit klingt ab</text><text x="790" y="446">nächste Begegnung</text>
+    </g>
+    <path d="M275 418 H341 M620 418 H685" fill="none" stroke="#81978c" stroke-width="2.5" marker-end="url(#arrow)"/>
+  </g>
+</svg>

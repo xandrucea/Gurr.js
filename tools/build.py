@@ -6,8 +6,8 @@ from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 COMMON = ('audio-engine.js', 'audio-transport.js', 'browser-api.js', 'background.js',
-          'config.js', 'flock.js', 'popup.html', 'popup.js', 'popup.css', 'credits.html',
-          'LICENSE', 'SOUND-LICENSES.md', 'README.md', 'CHANGELOG.md')
+          'config.js', 'flock.js', 'environment.js', 'popup.html', 'popup.js', 'popup.css', 'credits.html',
+          'LICENSE', 'SOUND-LICENSES.md', 'README.md', 'CHANGELOG.md', 'docs/living-flock.svg', 'docs/beyond-browser.svg')
 TARGETS = {
     'chrome': ('manifest.json', ('audio.html', 'audio.js')),
     'firefox': ('manifests/firefox.json', ('firefox-background.html',)),

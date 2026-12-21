@@ -15,8 +15,10 @@ test('Chrome offscreen transport creates only once for concurrent prepare and ro
     offscreen:{createDocument:async options=>{assert.equal(options.url,'audio.html');assert.deepEqual(options.reasons,['AUDIO_PLAYBACK']);count++;exists=true;}}
   };
   const t=createAudioTransport(api,{play(){throw Error('wrong audio path')},stop(){throw Error('wrong audio path')}});
+  await t.environment({hugo:{level:.59,target:.59,seconds:0}});assert.equal(count,0);assert.equal(messages.length,0);
   await Promise.all([t.prepare(),t.prepare()]);await t.prepare();assert.equal(count,1);
   assert.deepEqual(await t.play('coo',{volume:35},'pigeon-09'),{ok:true});
+  await t.environment({hugo:{level:.59}});assert.deepEqual(messages.pop(),{target:'audio',environment:{hugo:{level:.59}}});
   await t.stop();assert.deepEqual(messages,[{target:'audio',kind:'coo',sample:'pigeon-09',config:{volume:35}},{target:'audio',stop:true}]);
 });
 
@@ -78,7 +80,7 @@ with zipfile.ZipFile(files[0]) as c,zipfile.ZipFile(files[1]) as f:
  cn,fn=set(c.namelist()),set(f.namelist())
  assert cn-fn=={'audio.html','audio.js'} and fn-cn=={'firefox-background.html'}
  for z in (c,f):
-  m=json.loads(z.read('manifest.json'));assert m['version']=='0.5.0'
+  m=json.loads(z.read('manifest.json'));assert m['version']=='0.6.0'
   assert all(p in z.namelist() for p in m['icons'].values())
   assert m['action']['default_popup'] in z.namelist()
   assert len([n for n in z.namelist() if n.endswith('.ogg')])==40

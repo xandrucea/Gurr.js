@@ -1,6 +1,8 @@
 # Gurr.js 🐦
 
-**Dein Browser hat jetzt Tauben.** Eine lokale Chrome- und Firefox-Erweiterung (Manifest V3), die beim Surfen gelegentlich gurrt oder vorbeifliegt.
+**Dein Browser hat jetzt Tauben.** Eine lokale Chrome- und Firefox-Erweiterung (Manifest V3), die beim Surfen und auch im Hintergrund gelegentlich gurrt oder vorbeifliegt.
+
+![Drei Tauben mit unterschiedlichen Persönlichkeiten, Begegnungen und Ruhephasen](docs/living-flock.svg)
 
 ## Installation (Chrome 120+)
 
@@ -25,7 +27,54 @@ Temporäre Add-ons werden beim Neustart von Firefox entfernt. Für eine dauerhaf
 
 `npm run build` (Node.js und Python 3; alternativ direkt `python3 tools/build.py`). Die beiden ZIPs entstehen im Ordner `dist/`. Das Skript benötigt keine Drittanbieterpakete und schreibt ausschließlich die notwendigen Erweiterungsdateien hinein. Chrome verwendet das Stammmanifest `manifest.json`; Firefox erhält `manifests/firefox.json` als `manifest.json` im Paket. Beide teilen dieselben Sounddateien, Einstellungen und die Audioengine; der Adapter nutzt Chrome-Offscreen bzw. die Firefox-Event-Page.
 
-## Living Flock (0.5.0)
+## Beyond the Browser (0.6.0)
+
+![Akustische Übergänge zwischen Browser, Hintergrund und Inaktivität](docs/beyond-browser.svg)
+
+Die Tauben leben auch weiter, wenn das Browserfenster minimiert ist oder du
+in eine andere Anwendung wechselst. Sie behalten ihre Erinnerungen, Stimmung,
+Positionen und Beziehungen. Eigenständige Rufe und soziale Antworten können
+auch außerhalb des aktiven Browserfensters stattfinden. Browserinteraktionen
+lösen dagegen weiterhin nur im Vordergrund gelegentliche direkte Impulse aus.
+Ein Wechsel der Anwendung erzwingt keinen Ruf.
+
+Im Popup lässt sich der Hintergrundbetrieb abschalten. Unter **Erweiterte
+Umgebungseinstellungen** stehen sieben Regler zur Verfügung:
+
+| Einstellung | Standard | Wirkung |
+| --- | ---: | --- |
+| Hintergrundlautstärke | 59 % | Anteil der eingestellten Grundlautstärke |
+| Hintergrundaktivität | 50 % | Relative Aktivität und Wahrscheinlichkeit eines Rufs je Gelegenheit |
+| Hintergrundintervall | 10 min | Zufällige Gelegenheit im Bereich 5–15 min; bei jeder Planung neu gewürfelt |
+| Entfernen | 35 s | Grunddauer des leiser und dumpfer Werdens |
+| Annähern | 20 s | Grunddauer der Rückkehr zur Browserlautstärke |
+| Inaktivitätslautstärke | 10 % | Anteil der Grundlautstärke nach 60 s Inaktivität |
+| Inaktivitätsaktivität | 15 % | Relative Aktivität bei Inaktivität, mit selteneren Gelegenheiten |
+
+Das Hintergrundintervall ist von 6 bis 60 Minuten einstellbar. Jede Gelegenheit
+liegt unabhängig neu gewählt bei der eingestellten Zeit ±5 Minuten.
+Nicht jede Gelegenheit führt zu einem Geräusch: Aktivität, Eigenständigkeit,
+Ruhephasen, Überlappungsschutz und Browser-Alarme beeinflussen die Wiedergabe.
+Im Inaktivitätsmodus wird das Intervall stattdessen aus der reduzierten
+Aktivität berechnet. Beim Verlassen des Browsers wird eine neue Gelegenheit
+geplant; wiederholte Fokuswechsel können den nächsten Ruf daher verschieben.
+
+Gustav braucht für Übergänge 115 %, Frieda 85 % und Hugo 100 % der
+eingestellten Zeit. Beim Richtungswechsel beginnt die neue Rampe beim
+aktuellen Wert. Ein eigener Gain und Tiefpass pro automatischem Ruf setzen
+die Umgebung auch während einer laufenden Wiedergabe um; die ursprünglichen
+Fades, Bewegungen und Stereo-/Dopplereffekte bleiben erhalten. Die Werte im
+Popup sind Schätzungen, keine physikalische Simulation.
+
+Bei gemeldetem Sperrzustand wird stummgeschaltet; bei Ruhezustand des
+Computers läuft keine Wiedergabe. Alarme, die mehr als fünf Sekunden
+verspätet eintreffen, werden verworfen statt nachgeholt. Die Tauben können
+nur Töne erzeugen, solange der Browserprozess und die Erweiterung tatsächlich
+laufen. Nach vollständigem Beenden des Browsers wäre eine separate
+Hintergrundanwendung erforderlich. Klangproben im Popup bleiben unabhängig
+von der Umgebung.
+
+## Das Eigenleben der Tauben (seit 0.5.0)
 
 Gustav, Frieda und Hugo behalten ihre individuellen Stimmen und Charaktere.
 Sie sind nicht nur zufällige Klangprofile: Die kleine Simulation berücksichtigt
@@ -62,10 +111,10 @@ einer neuen Sitzung frisch.
 - 39 Gurr-Ausschnitte (36 neue aus der bereitgestellten Tonspur, drei bisherige) sowie ein separater synthetischer Flügeleffekt.
 - Browseraktionen geben nur gelegentliche Impulse; der Klangtyp ist unabhängig vom jeweiligen Ereignis.
 - Zulässige Browserimpulse werden direkt verarbeitet, ohne künstliche Reaktionsverzögerung. Der frühere Verzögerungsregler wird beim Update entfernt; die übrigen Einstellungen bleiben erhalten.
-- Eigenständige Tauben gurren oder fliegen auch ohne Browseraktion, wenn der Browser im Vordergrund und das Gerät aktiv ist.
+- Eigenständige Tauben gurren oder fliegen auch ohne Browseraktion, auch außerhalb des aktiven Browserfensters, sofern Hintergrundbetrieb und Eigenständigkeit aktiviert sind.
 - Aktivität (0–100 %) regelt Impulswahrscheinlichkeit, Mindestabstand und Häufigkeit; 0 bedeutet Ruhe.
 - Eigenständigkeit (0–100 %) verschiebt die Aktivität von Interaktionen hin zu autonomen Geräuschen. Standard 70 %. Bei 0 % gibt es keine autonomen Geräusche, bei 100 % keine automatischen Interaktionsreaktionen.
-- Laufende Sounds werden nicht überlagert oder unterbrochen, außer beim bewussten Ausschalten oder Stummschalten. Nicht zulässige Impulse werden verworfen, nicht aufgestaut. Höchstens eine kurze soziale Antwort kann geplant sein.
+- Laufende Sounds werden nicht überlagert oder unterbrochen, außer beim bewussten Ausschalten, Stummschalten oder gemeldeten Sperrzustand. Nicht zulässige Impulse werden verworfen, nicht aufgestaut. Höchstens eine kurze soziale Antwort kann geplant sein.
 - Zufällige Klangauswahl unter Ausschluss der letzten fünf Gurr-Ausschnitte (getrennt vom Schalter für Tonhöhenvariation).
 - Stereo-Panning, Lautstärkekurve, Tiefpass für Entfernung und stilisierter Dopplereffekt über kontinuierliche Tonhöhenänderung.
 - Individuelle Ereignisschalter, Lautstärke und Hauptschalter; direkte Klangproben auch bei ausgeschaltetem Hauptschalter (nicht bei Lautstärke 0).
@@ -75,9 +124,9 @@ Browser-Alarme können bei Energiesparmodus oder Schlaf verzögert werden. Sozia
 
 ## Datenschutz und Ressourcen
 
-Keine Server, Analytik, KI-Aufrufe, Host-Berechtigungen oder Zugriff auf Seiteninhalte. Das Popup legt ausschließlich Einstellungen im lokalen Erweiterungsspeicher ab; die letzte Wiedergabezeit, die letzten fünf Sound-IDs und der begrenzte Taubenzustand werden sessionlokal gespeichert. Berechtigungen: storage (Einstellungen), alarms (Zufallsflüge), offscreen (nur Chrome, Audio), idle (Inaktivität), downloads (Abschluss), bookmarks (Erstellung). URLs und Dateinamen werden nicht gespeichert oder übermittelt. Quellenlinks im Popup öffnen nur auf Wunsch externe Webseiten.
+Keine Server, Analytik, KI-Aufrufe, Host-Berechtigungen oder Zugriff auf Seiteninhalte. Das Popup legt ausschließlich Einstellungen im lokalen Erweiterungsspeicher ab; die letzte Wiedergabezeit, die letzten fünf Sound-IDs und der begrenzte Taubenzustand und die aktuelle Umgebungsrampe werden sessionlokal gespeichert. Berechtigungen: storage (Einstellungen), alarms (Zufallsflüge), offscreen (nur Chrome, Audio), idle (Inaktivität), downloads (Abschluss), bookmarks (Erstellung). URLs und Dateinamen werden nicht gespeichert oder übermittelt. Quellenlinks im Popup öffnen nur auf Wunsch externe Webseiten.
 
-Chrome nutzt einen ereignisgesteuerten Service Worker und ein automatisch beendetes Offscreen-Dokument. Firefox nutzt eine nicht persistente Hintergrundseite und spielt Audio dort direkt ab. Keine dauerhafte Schleife, keine npm-Abhängigkeiten zur Laufzeit. Der Taubenzustand wird bei Ereignissen und beim Öffnen des Popups berechnet; nur während des geöffneten Popups wird die Anzeige alle zwei Sekunden aktualisiert. Pro sozialer Antwort ist höchstens ein kurzer einmaliger Timer aktiv. Klicks, Scrollen und Seitenfehler werden absichtlich nicht überwacht, um Webseitenzugriff zu vermeiden.
+Chrome nutzt einen ereignisgesteuerten Service Worker und ein automatisch beendetes Offscreen-Dokument. Firefox nutzt eine nicht persistente Hintergrundseite und spielt Audio dort direkt ab. Keine dauerhafte Schleife, keine npm-Abhängigkeiten zur Laufzeit. Der Taubenzustand wird bei Ereignissen und beim Öffnen des Popups berechnet; nur während des geöffneten Popups wird die Anzeige alle zwei Sekunden aktualisiert. Pro sozialer Antwort ist höchstens ein kurzer einmaliger Timer aktiv. Umgebungsübergänge beruhen auf Zeitstempeln und Web-Audio-Automation, ohne periodisches Polling im Hintergrund. Klicks, Scrollen und Seitenfehler werden absichtlich nicht überwacht, um Webseitenzugriff zu vermeiden.
 
 ## Entwicklung
 

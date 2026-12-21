@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="468" viewBox="0 0 960 468" role="img" aria-labelledby="title desc">
+ <title id="title">Gurr.js – sanfte Übergänge in den Hintergrund</title>
+ <desc id="desc">Beispiel mit Standardwerten: 100 Prozent im Browser, 59 Prozent im Hintergrund und 10 Prozent nach Inaktivität. Die Tauben entfernen sich individuell über ungefähr 35 Sekunden und nähern sich über ungefähr 20 Sekunden. Gesperrt bedeutet stumm.</desc>
+ <rect x="1" y="1" width="958" height="466" rx="24" fill="#f3f6f2" stroke="#d8e2d9"/>
+ <g font-family="system-ui,Arial,sans-serif" fill="#243a31">
+  <text x="36" y="43" font-size="24" font-weight="700">Beyond the Browser</text>
+  <text x="36" y="69" font-size="15" fill="#52675e">Die Anwesenheit des Menschen verändert die akustische Entfernung – nicht die Existenz der Tauben.</text>
+  <rect x="36" y="88" width="888" height="270" rx="16" fill="#fff" stroke="#dbe5dc"/>
+  <g stroke="#dbe5dc" stroke-dasharray="4 5">
+   <path d="M109 127 H900 M109 200.8 H900 M109 289 H900 M109 307 H900"/>
+  </g>
+  <g font-size="13" fill="#52675e" text-anchor="end">
+   <text x="98" y="132">100 %</text><text x="98" y="205">59 %</text><text x="98" y="293">10 %</text><text x="98" y="311">0 %</text>
+  </g>
+  <g font-size="12" fill="#52675e" text-anchor="middle">
+   <text x="166" y="114">Browser aktiv</text><text x="386" y="114">Andere App</text><text x="598" y="114">Inaktiv</text><text x="815" y="114">Rückkehr</text>
+   <text x="263" y="337">Entfernen ≈35 s</text><text x="803" y="337">Annähern ≈20 s</text>
+  </g>
+  <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M110 127 H220 L328 200.8 H500 L608 289 H745 L807 127 H899" stroke="#6b8190"/>
+   <path d="M110 127 H220 L300 200.8 H500 L580 289 H745 L791 127 H899" stroke="#759584"/>
+   <path d="M110 127 H220 L314 200.8 H500 L594 289 H745 L799 127 H899" stroke="#b37c55" stroke-dasharray="6 4"/>
+  </g>
+  <g font-size="13">
+   <path d="M52 384 H77" stroke="#6b8190" stroke-width="3"/><text x="84" y="389">Gustav (115 % Übergangsdauer)</text>
+   <path d="M363 384 H388" stroke="#759584" stroke-width="3"/><text x="395" y="389">Frieda (85 %)</text>
+   <path d="M628 384 H653" stroke="#b37c55" stroke-width="3" stroke-dasharray="6 4"/><text x="660" y="389">Hugo (100 %)</text>
+   <text x="36" y="424" font-size="15" font-weight="600">Hintergrund: neue Rufgelegenheit alle 10 ±5 min · bei Sperre gemeldet: 0 %</text>
+   <text x="36" y="447" fill="#52675e">Illustrativer Verlauf der relativen Grundlautstärke; individuelle Lautstärke, Fades und Abstand wirken zusätzlich.</text>
+  </g>
+ </g>
+</svg>

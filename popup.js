@@ -1,4 +1,5 @@
 import {FLOCK,birdStatus,birdView,birdLocation} from './flock.js';
+import {environmentLocation,ENV_LABELS} from './environment.js';
 import {api} from './browser-api.js';
 import {EVENTS,settings,cooldown} from './config.js';
 const $=id=>document.getElementById(id);
@@ -28,6 +29,30 @@ for(const key of ['volume','activity','independence']){
 for(const key of ['enabled','stereo','doppler','variation']){
   $(key).checked=cfg[key];$(key).addEventListener('change',()=>{cfg[key]=$(key).checked;save();});
 }
+const environmentFields=[
+ ['backgroundVolume','Hintergrundlautstärke',0,100,1,' %'],
+ ['backgroundActivity','Hintergrundaktivität',0,100,1,' %'],
+ ['backgroundInterval','Hintergrundintervall',6,60,1,' min'],
+ ['departureSeconds','Entfernen',0,120,1,' s'],
+ ['arrivalSeconds','Annähern',0,120,1,' s'],
+ ['idleVolume','Lautstärke bei Inaktivität',0,100,1,' %'],
+ ['idleActivity','Aktivität bei Inaktivität',0,100,1,' %']
+];
+for(const [key,label,min,max,step,unit] of environmentFields){
+  const line=document.createElement('div');line.className='between';
+  const l=document.createElement('label');l.htmlFor=key;l.textContent=label;
+  const output=document.createElement('output');output.htmlFor=key;
+  const input=document.createElement('input');Object.assign(input,{id:key,type:'range',min,max,step,value:cfg[key]});
+  const update=()=>{output.textContent=cfg[key]+unit;input.disabled=!cfg.backgroundEnabled;};
+  line.append(l,output);$('environmentControls').append(line,input);
+  input.addEventListener('input',()=>{cfg[key]=Number(input.value);update();save();});update();
+}
+$('backgroundEnabled').checked=cfg.backgroundEnabled;
+$('backgroundEnabled').addEventListener('change',()=>{
+  cfg.backgroundEnabled=$('backgroundEnabled').checked;
+  for(const [key] of environmentFields)$(key).disabled=!cfg.backgroundEnabled;
+  save();
+});
 const buttons=[...document.querySelectorAll('[data-sound]')];
 for(const button of buttons)button.addEventListener('click',async()=>{
   buttons.forEach(b=>b.disabled=true);$('status').textContent='Taube wird gerufen …';
@@ -40,7 +65,8 @@ for(const button of buttons)button.addEventListener('click',async()=>{
 });
 
 async function showFlock(){
-  const {flock={}}=await api.storage.session.get('flock');
+  const {flock={},environment}=await api.storage.session.get(['flock','environment']);
+  $('environmentHint').textContent=ENV_LABELS[environment?.mode||'foreground'];
   const el=$('flock'),now=Date.now();
   el.replaceChildren();
   for(const b of FLOCK){
@@ -51,7 +77,7 @@ async function showFlock(){
     title.append(name,status);
     const details=document.createElement('p');details.className='hint';
     const v=birdView(b,flock,now);
-    details.textContent=v.mood+' · '+birdLocation(b,flock,now);
+    details.textContent=v.mood+' · '+birdLocation(b,flock,now)+' · '+environmentLocation(environment,b.id,now);
     const partner=FLOCK.find(other=>other.id===v.lastPartner);
     if(partner)details.textContent+=' · zuletzt mit '+partner.name;
     row.append(title,details);el.append(row);

@@ -4,3 +4,5 @@ header{display:flex;align-items:center;gap:10px;padding:15px 16px 13px}header im
 @media(prefers-color-scheme:dark){:root{--bg:#202923;--surface:#29342d;--ink:#e7eee8;--muted:#b1c2b6;--line:#415148;--accent:#9dc9ac}}
 
 .bird{padding:7px 0}.bird+.bird{border-top:1px solid var(--line)}.bird strong{font-weight:600}.bird .hint{margin-top:3px}.bird .between{gap:6px}
+
+details summary{cursor:pointer;color:var(--ink);font-weight:550;padding:8px 0}#environmentControls{margin-top:5px}#environmentHint{margin-top:5px}

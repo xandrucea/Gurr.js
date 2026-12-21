@@ -7,7 +7,12 @@
 <div class="between"><label for="activity">Taubenaktivität</label><output id="activityValue"></output></div><input id="activity" type="range" min="0" max="100">
 <div class="between"><label for="independence">Eigenständigkeit</label><output id="independenceValue"></output></div><input id="independence" type="range" min="0" max="100"><p class="hint">0 % reagiert nur auf Aktionen · 100 % lebt unabhängig</p>
 <p class="hint" id="levelHint"></p></section>
+<section><label class="check"><input id="backgroundEnabled" type="checkbox"> Tauben leben im Hintergrund weiter</label>
+<details id="environmentDetails"><summary>Erweiterte Umgebungseinstellungen</summary>
+<div id="environmentControls"></div>
+<p class="hint">Lautstärke und Aktivität relativ zur Grundeinstellung. Das Hintergrundintervall variiert um ±5 Minuten. Bei gesperrtem Gerät ruhen die Tauben.</p>
+</details><p class="hint" id="environmentHint"></p></section>
 <section><h2>Interaktionen</h2><div id="events"></div></section>
 <section><h2>Akustik</h2><label class="check"><input id="stereo" type="checkbox"> Räumlicher Stereoklang</label><label class="check"><input id="doppler" type="checkbox"> Dopplereffekt</label><label class="check"><input id="variation" type="checkbox"> Leichte Tonhöhenvariation</label></section>
 <section><h2>Probehören</h2><div class="buttons"><button data-sound="coo">Gurren</button><button data-sound="flight">Vorbeiflug</button><button data-sound="flap">Flügel</button></div><p role="status" id="status"></p></section>
-</main><footer><span>v0.5.0 · lokal &amp; offline</span><a href="credits.html" target="_blank">Soundquellen</a></footer><script type="module" src="popup.js"></script></body></html>
+</main><footer><span>v0.6.0 · lokal &amp; offline</span><a href="credits.html" target="_blank">Soundquellen</a></footer><script type="module" src="popup.js"></script></body></html>

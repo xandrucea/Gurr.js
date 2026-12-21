@@ -2,7 +2,7 @@ import {FLOCK} from './flock.js';
 import {settings,SAMPLES} from './config.js';
 import {api} from './browser-api.js';
 let ctx, playing=new Set(), generation=0, loading=false;
-const buffers=new Map();
+const buffers=new Map(), spatial=new Map();
 const rand=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const bounded=(value,min,max,fallback)=>Number.isFinite(value)?clamp(value,min,max):fallback;
@@ -19,8 +19,27 @@ export function stop(){
   generation++;
   for(const node of playing){try{node.stop();}catch{}}
   playing.clear();
+  for(const nodes of spatial.values()){nodes.gain.disconnect();nodes.filter.disconnect();}
+  spatial.clear();
 }
-function voice(sample,cfg,{flight=false,dir=1,rate=1,level=1,start=0,position=null,movement=null}={}){
+// An independent gain/filter pair preserves the original per-clip fades and Doppler.
+function applyEnvironment(nodes,value,t){
+  const from=bounded(value?.level,0,1,1),to=bounded(value?.target,0,1,from);
+  const seconds=bounded(value?.seconds,0,150,0);
+  for(const [param,convert] of [[nodes.gain.gain,x=>x],[nodes.filter.frequency,x=>3600+14400*x]]){
+    param.cancelScheduledValues(t);
+    param.setValueAtTime(convert(seconds?from:to),t);
+    if(seconds)param.linearRampToValueAtTime(convert(to),t+seconds);
+  }
+}
+export function environment(values){
+  if(!ctx)return;
+  for(const nodes of spatial.values()){
+    const value=values[nodes.id];
+    if(value)applyEnvironment(nodes,value,ctx.currentTime);
+  }
+}
+function voice(sample,cfg,{flight=false,dir=1,rate=1,level=1,start=0,position=null,movement=null,birdId=null,birdEnvironment=null}={}){
   const src=ctx.createBufferSource(), gain=ctx.createGain(), pan=ctx.createStereoPanner(), filter=ctx.createBiquadFilter();
   src.buffer=sample;
   const t=ctx.currentTime+.035+start;
@@ -60,9 +79,21 @@ function voice(sample,cfg,{flight=false,dir=1,rate=1,level=1,start=0,position=nu
     gain.gain.linearRampToValueAtTime(peak*attenuation(to),t+duration-fadeOut);
     gain.gain.linearRampToValueAtTime(0,t+duration);
   }
-  src.connect(filter).connect(pan).connect(gain).connect(ctx.destination);
+  const path=src.connect(filter).connect(pan).connect(gain);
+  if(birdId&&birdEnvironment){
+    const envGain=ctx.createGain(),envFilter=ctx.createBiquadFilter();envFilter.type='lowpass';
+    const nodes={id:birdId,gain:envGain,filter:envFilter};
+    applyEnvironment(nodes,birdEnvironment,t);
+    spatial.set(src,nodes);
+    path.connect(envFilter).connect(envGain).connect(ctx.destination);
+  }else path.connect(ctx.destination);
   playing.add(src);
-  src.onended=()=>{playing.delete(src);src.disconnect();filter.disconnect();pan.disconnect();gain.disconnect();};
+  src.onended=()=>{
+    playing.delete(src);
+    const nodes=spatial.get(src);spatial.delete(src);
+    nodes?.gain.disconnect();nodes?.filter.disconnect();
+    src.disconnect();filter.disconnect();pan.disconnect();gain.disconnect();
+  };
   src.start(t);
   const end=t+duration*1.1+.05;
   src.stop(end);
@@ -91,7 +122,7 @@ export async function play(kind,raw,sample){
     const clip=await buffer(kind==='flap'||(kind==='flight'&&v?.wings)?'wings':choice);
     if(token!==generation)return {ok:true,busy:true};
     // A single voice per encounter, even during a flyby: never stack calls.
-    const durationMs=voice(clip,cfg,{flight:kind==='flight'||kind==='flap',dir,rate:base,level,position:bird?.pan??null,movement});
+    const durationMs=voice(clip,cfg,{flight:kind==='flight'||kind==='flap',dir,rate:base,level,position:bird?.pan??null,movement,birdId:bird?.id,birdEnvironment:raw.birdEnvironment});
     return {ok:true,durationMs};
   }finally{loading=false;}
 }

@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 test('audio engine rejects overlap, uses chosen local file, honors stop and can play again',async()=>{
   let listener, sources=[], fetched=[], pans=[], gains=[], filters=[];
-  const param=()=>({value:0,events:[],setValueAtTime(v,t){this.events.push(['set',v,t]);},linearRampToValueAtTime(v,t){this.events.push(['linear',v,t]);},exponentialRampToValueAtTime(v,t){this.events.push(['exp',v,t]);}});
+  const param=()=>({value:0,events:[],cancelScheduledValues(t){this.events.push(['cancel',null,t]);},setValueAtTime(v,t){this.events.push(['set',v,t]);},linearRampToValueAtTime(v,t){this.events.push(['linear',v,t]);},exponentialRampToValueAtTime(v,t){this.events.push(['exp',v,t]);}});
   const node=()=>({connect(n){return n},disconnect(){}});
   globalThis.chrome={runtime:{id:'gurr',getURL:path=>path,onMessage:{addListener:fn=>listener=fn}}};
   globalThis.fetch=async path=>{fetched.push(path);return {ok:true,arrayBuffer:async()=>new ArrayBuffer(16)}};
@@ -44,4 +44,12 @@ test('audio engine rejects overlap, uses chosen local file, honors stop and can 
   assert.ok(sources.at(-1).playbackRate.events.every(e=>e[1]===1.09));
   assert.equal(sources.at(-1).buffer.duration,3);
   assert.equal(sources.length,5);
+  sources.at(-1).onended();
+  await message({kind:'coo',sample:'pigeon-09',config:{...cfg,birdId:'hugo',birdVoice:voice,birdEnvironment:{level:.8,target:.59,seconds:10}}});
+  assert.deepEqual(gains.at(-1).gain.events.map(e=>e[1]),[null,.8,.59]);
+  assert.ok(filters.at(-1).frequency.events.at(-1)[1]<filters.at(-1).frequency.events[1][1]);
+  await message({environment:{hugo:{level:.75,target:1,seconds:20}}});
+  assert.deepEqual(gains.at(-1).gain.events.slice(-3).map(e=>e[1]),[null,.75,1]);
+  assert.deepEqual(await message({kind:'coo',config:cfg}),{ok:true,busy:true});
+  await message({stop:true});
 });

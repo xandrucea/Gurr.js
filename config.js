@@ -7,6 +7,7 @@ export const SAMPLES=['dove','dove2','wood',...Array.from({length:36},(_,i)=>'pi
 const LEGACY={low:15,normal:35,high:70,chaos:100};
 export const DEFAULTS={
   enabled:true,volume:35,activity:35,independence:70,stereo:true,doppler:true,variation:true,
+  backgroundEnabled:true,backgroundVolume:59,backgroundActivity:50,backgroundInterval:10,departureSeconds:35,arrivalSeconds:20,idleVolume:10,idleActivity:15,
   events:{open:true,close:true,switch:true,download:true,bookmark:true,return:true,random:true}
 };
 function clamp(v,min,max,fallback){const n=Number(v);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback;}
@@ -15,6 +16,12 @@ export function settings(raw={}){
   cfg.volume=clamp(cfg.volume,0,100,35);
   cfg.activity=clamp(raw.activity??LEGACY[raw.level]??35,0,100,35);
   cfg.independence=clamp(cfg.independence,0,100,70);
+  cfg.backgroundEnabled=raw.backgroundEnabled!==false;
+  for(const key of ['backgroundVolume','backgroundActivity','idleVolume','idleActivity'])
+    cfg[key]=clamp(cfg[key],0,100,DEFAULTS[key]);
+  for(const key of ['departureSeconds','arrivalSeconds'])
+    cfg[key]=clamp(cfg[key],0,120,DEFAULTS[key]);
+  cfg.backgroundInterval=clamp(cfg.backgroundInterval,6,60,DEFAULTS.backgroundInterval);
   delete cfg.maxDelay;
   delete cfg.level;
   return cfg;

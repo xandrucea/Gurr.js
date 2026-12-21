@@ -22,5 +22,13 @@ export function createAudioTransport(api,localEngine){
     // The document may already have shut down; there is then nothing to stop.
     try{await api.runtime.sendMessage({target:'audio',stop:true});}catch{}
   }
-  return {prepare,play,stop};
+  async function environment(values){
+    if(!offscreen){localEngine.environment?.(values);return;}
+    // Updating the scene must never open or keep an audio document alive.
+    try{
+      const contexts=await api.runtime.getContexts({contextTypes:['OFFSCREEN_DOCUMENT'],documentUrls:[api.runtime.getURL('audio.html')]});
+      if(contexts.length)await api.runtime.sendMessage({target:'audio',environment:values});
+    }catch{}
+  }
+  return {prepare,play,stop,environment};
 }
