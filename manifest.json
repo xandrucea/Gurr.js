@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Gurr.js – BrowserTauben",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Eine kleine Taubenpopulation begleitet dich beim Surfen.",
   "minimum_chrome_version": "120",
   "permissions": [

@@ -1,10 +1,11 @@
+import {api} from './browser-api.js';
 import {EVENTS,settings,cooldown} from './config.js';
 const $=id=>document.getElementById(id);
-let cfg=settings((await chrome.storage.local.get('config')).config);
+let cfg=settings((await api.storage.local.get('config')).config);
 let saving=Promise.resolve();
 const save=()=>{
   const snapshot=structuredClone(cfg);
-  saving=saving.catch(()=>{}).then(()=>chrome.storage.local.set({config:snapshot}));
+  saving=saving.catch(()=>{}).then(()=>api.storage.local.set({config:snapshot}));
   saving.catch(error=>{$('status').textContent=String(error);});
   return saving;
 };
@@ -31,7 +32,7 @@ for(const button of buttons)button.addEventListener('click',async()=>{
   buttons.forEach(b=>b.disabled=true);$('status').textContent='Taube wird gerufen …';
   try{
     await saving;
-    const result=await chrome.runtime.sendMessage({target:'worker',type:'preview',kind:button.dataset.sound});
+    const result=await api.runtime.sendMessage({target:'worker',type:'preview',kind:button.dataset.sound});
     if(!result?.ok)throw new Error(result?.error||'Keine Antwort vom Audiomodul');
     $('status').textContent=result.busy?'Eine Taube ist gerade zu hören.':'Taube in Aktion!';
   }catch(error){$('status').textContent=error.message;}finally{buttons.forEach(b=>b.disabled=false);}

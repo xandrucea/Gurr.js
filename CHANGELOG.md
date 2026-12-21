@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 – 2026-12-21
+
+- Chrome und Firefox (Desktop, ab 140) aus gemeinsamer Manifest-V3-Codebasis.
+- Browser-API-Adapter und gemeinsame Audioengine: Chrome-Offscreen bzw. Firefox-Event-Page.
+- Getrennte Manifeste und reproduzierbare ZIP-Pakete mit Python-Standardbibliothek.
+- Kompatibilitäts- und Pakettests; Installation in beiden Browsern dokumentiert.
+- Alle 40 Tondateien, Fades, Einstellungen und bisherige Verhaltenslogik beibehalten.
+
 ## 0.2.1 – 2026-12-21
 
 - Sanftere, längenabhängige Ein- und Ausblendungen (bis 0,8 bzw. 1,2 Sekunden) und weichere Vorbeiflüge. Originalsounds unverändert.

@@ -1,32 +1,28 @@
 import {EVENTS,settings,active,ambient,eligible,delay,reactionDelay,chooseKind,chooseSample,cooldown} from './config.js';
+import {api} from './browser-api.js';
+import {createAudioTransport} from './audio-transport.js';
+import * as localEngine from './audio-engine.js';
+const transport=createAudioTransport(api,localEngine);
 const ALARM='pigeon-flight';
-let creating, queue=Promise.resolve(),pending=null;
-const getSettings=async()=>settings((await chrome.storage.local.get('config')).config);
+let queue=Promise.resolve(),pending=null;
+const getSettings=async()=>settings((await api.storage.local.get('config')).config);
 async function schedule(cfg){
-  await chrome.alarms.clear(ALARM);
-  if(ambient(cfg))await chrome.alarms.create(ALARM,{delayInMinutes:delay(cfg)});
-}
-async function ensureAudio(){
-  if(creating)return creating;
-  creating=(async()=>{
-    const contexts=await chrome.runtime.getContexts({contextTypes:['OFFSCREEN_DOCUMENT'],documentUrls:[chrome.runtime.getURL('audio.html')]});
-    if(!contexts.length)await chrome.offscreen.createDocument({url:'audio.html',reasons:['AUDIO_PLAYBACK'],justification:'Play local bird sounds without a visible browser tab.'});
-  })();
-  try{await creating;}finally{creating=null;}
+  await api.alarms.clear(ALARM);
+  if(ambient(cfg))await api.alarms.create(ALARM,{delayInMinutes:delay(cfg)});
 }
 async function play(kind,cfg,automaticEvent=null){
-  const state=await chrome.storage.session.get(['recentSounds','lastSound']);
+  const state=await api.storage.session.get(['recentSounds','lastSound']);
   const recent=state.recentSounds||[];
   const sample=chooseSample(recent);
-  await ensureAudio();
+  await transport.prepare();
   if(automaticEvent){
     cfg=await getSettings();
     if(!active(cfg)||!cfg.events[automaticEvent]||(automaticEvent==='random'?!ambient(cfg):cfg.independence===100)||!await inForeground())return false;
   }
-  const response=await chrome.runtime.sendMessage({target:'audio',kind,sample,config:cfg});
+  const response=await transport.play(kind,cfg,sample);
   if(response?.busy)return false;
   if(!response?.ok)throw new Error(response?.error||'Audio document unavailable');
-  await chrome.storage.session.set({lastSound:Date.now(),recentSounds:kind==='flap'?recent:[...recent,sample].slice(-5)});
+  await api.storage.session.set({lastSound:Date.now(),recentSounds:kind==='flap'?recent:[...recent,sample].slice(-5)});
   return true;
 }
 function enqueue(task){
@@ -38,12 +34,12 @@ function cancelPending(){
   if(pending){clearTimeout(pending.timer);pending=null;}
 }
 async function inForeground(){
-  return (await chrome.idle.queryState(60)==='active')&&(await chrome.windows.getLastFocused())?.focused===true;
+  return (await api.idle.queryState(60)==='active')&&(await api.windows.getLastFocused())?.focused===true;
 }
 async function dispatch(name){
   const cfg=await getSettings();
   if(!active(cfg)||!cfg.events[name]||(name==='random'?!ambient(cfg):cfg.independence===100)||!await inForeground())return;
-  const last=(await chrome.storage.session.get('lastSound')).lastSound||0;
+  const last=(await api.storage.session.get('lastSound')).lastSound||0;
   if(Date.now()-last<cooldown(cfg))return;
   await play(chooseKind(),cfg,name);
 }
@@ -51,7 +47,7 @@ function event(name){
   return enqueue(async()=>{
     const cfg=await getSettings();
     if(pending||!await inForeground())return;
-    const last=(await chrome.storage.session.get('lastSound')).lastSound||0;
+    const last=(await api.storage.session.get('lastSound')).lastSound||0;
     if(!eligible(cfg,name,last))return;
     if(name==='random'){await dispatch(name);return;}
     const task={name,timer:null};
@@ -66,33 +62,33 @@ function event(name){
   });
 }
 function safeEvent(name){event(name).catch(()=>{});}
-chrome.runtime.onInstalled.addListener(()=>{enqueue(async()=>{
+api.runtime.onInstalled.addListener(()=>{enqueue(async()=>{
   const cfg=await getSettings();
-  await chrome.storage.local.set({config:cfg});
+  await api.storage.local.set({config:cfg});
   await schedule(cfg);
 }).catch(()=>{});});
-chrome.runtime.onStartup.addListener(()=>{enqueue(async()=>schedule(await getSettings())).catch(()=>{});});
-chrome.storage.onChanged.addListener((changes,area)=>{
+api.runtime.onStartup.addListener(()=>{enqueue(async()=>schedule(await getSettings())).catch(()=>{});});
+api.storage.onChanged.addListener((changes,area)=>{
   if(area!=='local'||!changes.config)return;
   const old=settings(changes.config.oldValue),cfg=settings(changes.config.newValue);
   if(old.enabled!==cfg.enabled||old.activity!==cfg.activity||old.independence!==cfg.independence||old.events.random!==cfg.events.random||(old.volume===0)!==(cfg.volume===0))
     enqueue(()=>schedule(cfg)).catch(()=>{});
   if(!active(cfg)||cfg.independence===100||(pending&&!cfg.events[pending.name]))cancelPending();
-  if(!cfg.enabled||!cfg.volume)chrome.runtime.sendMessage({target:'audio',stop:true}).catch(()=>{});
+  if(!cfg.enabled||!cfg.volume)transport.stop().catch(()=>{});
 });
-chrome.alarms.onAlarm.addListener(alarm=>{
+api.alarms.onAlarm.addListener(alarm=>{
   if(alarm.name!==ALARM)return;
   event('random').finally(()=>enqueue(async()=>schedule(await getSettings()))).catch(()=>{});
 });
-chrome.tabs.onCreated.addListener(()=>safeEvent('open'));
-chrome.tabs.onRemoved.addListener((_id,info)=>{if(!info.isWindowClosing)safeEvent('close');});
-chrome.tabs.onActivated.addListener(()=>safeEvent('switch'));
-chrome.downloads.onChanged.addListener(delta=>{if(delta.state?.current==='complete')safeEvent('download');});
-chrome.bookmarks.onCreated.addListener((_id,node)=>{if(node.url)safeEvent('bookmark');});
-chrome.idle.setDetectionInterval(60);
-chrome.idle.onStateChanged.addListener(state=>{if(state==='active')safeEvent('return');else cancelPending();});
-chrome.runtime.onMessage.addListener((msg,sender,respond)=>{
-  if(sender.id!==chrome.runtime.id||msg?.target!=='worker')return;
+api.tabs.onCreated.addListener(()=>safeEvent('open'));
+api.tabs.onRemoved.addListener((_id,info)=>{if(!info.isWindowClosing)safeEvent('close');});
+api.tabs.onActivated.addListener(()=>safeEvent('switch'));
+api.downloads.onChanged.addListener(delta=>{if(delta.state?.current==='complete')safeEvent('download');});
+api.bookmarks.onCreated.addListener((_id,node)=>{if(node.url)safeEvent('bookmark');});
+api.idle.setDetectionInterval(60);
+api.idle.onStateChanged.addListener(state=>{if(state==='active')safeEvent('return');else cancelPending();});
+api.runtime.onMessage.addListener((msg,sender,respond)=>{
+  if(sender.id!==api.runtime.id||msg?.target!=='worker')return;
   if(msg.type==='preview'&&['coo','happy','flight','flap'].includes(msg.kind)){
     enqueue(async()=>{
       cancelPending();
