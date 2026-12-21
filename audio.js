@@ -34,17 +34,18 @@ function voice(sample,cfg,{flight=false,dir=1,rate=1,level=1,start=0}={}){
     const side=cfg.stereo?dir*.92:0;
     pan.pan.setValueAtTime(-side,t);
     pan.pan.linearRampToValueAtTime(side,t+duration);
-    gain.gain.linearRampToValueAtTime(peak*.18,t+duration*.12);
+    gain.gain.linearRampToValueAtTime(peak*.08,t+duration*.18);
     gain.gain.linearRampToValueAtTime(peak,t+duration*.48);
-    gain.gain.linearRampToValueAtTime(peak*.14,t+duration*.88);
-    gain.gain.linearRampToValueAtTime(0,t+duration*1.08);
+    gain.gain.linearRampToValueAtTime(peak*.08,t+duration*.82);
+    gain.gain.linearRampToValueAtTime(0,t+duration*.98);
     filter.frequency.setValueAtTime(950,t);
     filter.frequency.exponentialRampToValueAtTime(6000,t+duration*.45);
     filter.frequency.exponentialRampToValueAtTime(850,t+duration);
   }else{
     pan.pan.value=cfg.stereo&&cfg.variation?rand(-.34,.34):0;
-    gain.gain.linearRampToValueAtTime(peak,t+.04);
-    gain.gain.setValueAtTime(peak,t+Math.max(.05,duration-.07));
+    const fadeIn=Math.min(.8,duration*.35), fadeOut=Math.min(1.2,duration*.45);
+    gain.gain.linearRampToValueAtTime(peak,t+fadeIn);
+    gain.gain.setValueAtTime(peak,t+duration-fadeOut);
     gain.gain.linearRampToValueAtTime(0,t+duration);
   }
   src.connect(filter).connect(pan).connect(gain).connect(ctx.destination);

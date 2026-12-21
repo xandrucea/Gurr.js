@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 – 2026-12-21
+
+- Sanftere, längenabhängige Ein- und Ausblendungen (bis 0,8 bzw. 1,2 Sekunden) und weichere Vorbeiflüge. Originalsounds unverändert.
+
 ## 0.2.0 – 2026-12-21
 
 - 36 zusätzliche Gurr-Ausschnitte mit technischem Pegelabgleich und Herkunftszeiten.
