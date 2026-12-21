@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 – 2026-12-21
+
+- 36 zusätzliche Gurr-Ausschnitte mit technischem Pegelabgleich und Herkunftszeiten.
+- Zufällige verzögerte Browserreaktionen, eigenständige Gurr- und Flugereignisse.
+- Aktivität, Eigenständigkeit und maximale Verzögerung stufenlos einstellbar.
+- Keine Überlagerungen, maximal eine ausstehende Reaktion, keine Wiederholung der letzten fünf Gurr-Sounds.
+- Alte Einstellungen werden migriert, Stereo/Doppler bleiben erhalten.
+
 ## 0.1.0 – 2026-12-21
 
 - Erste installierbare Manifest-V3-Erweiterung (Chrome 120+).

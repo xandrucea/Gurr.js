@@ -14,3 +14,8 @@ Originaldateien (Download-URLs):
 - https://upload.wikimedia.org/wikipedia/commons/1/12/Columba_palumbus_birdsong.ogg — SHA-1: d0278b345e2795a703702d611eb0420beedac9be
 
 Die Holztaubenaufnahme enthält laut Originalbeschreibung auch eine Elster im Hintergrund. Die Flügelschläge sind keine Naturaufnahme. Die Klangvariationen bei der Wiedergabe entstehen zusätzlich durch die Web Audio API.
+
+
+## Zusätzliche Aufnahmen (v0.2.0)
+
+`pigeon-01.ogg` bis `pigeon-36.ogg`: Ausschnitte der vom Projektinhaber bereitgestellten MP3 „Tauben gurren, Glück herbei rufen....“ (angegebene Videoquelle: https://www.youtube.com/watch?v=4UtXyFpcrOo). Der Projektinhaber bestätigte am 21.12.2026 die erforderlichen Nutzungsrechte zur Weiterverbreitung im öffentlichen Repository. Eine konkrete offene Lizenz oder separate Freigabe zur beliebigen Weiterlizenzierung wurde nicht angegeben; die MIT-Lizenz des Quellcodes gilt nicht automatisch für diese Aufnahmen. Schnittzeiten stehen in `sounds/sources.json`. Bearbeitung: Mono, 24 kHz, Hochpass, Fades, behutsamer Pegelabgleich (Ziel-RMS ca. -20 dBFS, Anhebung maximal 6 dB, Peak-Ziel -3 dBFS), OGG Vorbis. Technisch dekodiert und geprüft; keine vollständige individuelle Hörprüfung.

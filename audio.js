@@ -1,5 +1,5 @@
-import {settings} from './config.js';
-let ctx, playing=new Set(), generation=0;
+import {settings,SAMPLES} from './config.js';
+let ctx, playing=new Set(), generation=0, loading=false;
 const buffers=new Map();
 const rand=(a,b)=>a+Math.random()*(b-a);
 async function buffer(name){
@@ -7,6 +7,7 @@ async function buffer(name){
     const response=await fetch(chrome.runtime.getURL('sounds/'+name+'.ogg'));
     if(!response.ok)throw new Error('Sound fehlt: '+name);
     buffers.set(name,await ctx.decodeAudioData(await response.arrayBuffer()));
+    if(buffers.size>6)buffers.delete(buffers.keys().next().value);
   }
   return buffers.get(name);
 }
@@ -52,31 +53,30 @@ function voice(sample,cfg,{flight=false,dir=1,rate=1,level=1,start=0}={}){
   src.start(t);
   src.stop(t+duration*1.1+.05);
 }
-async function play(kind,raw){
+async function play(kind,raw,sample){
+  if(playing.size||loading)return {ok:true,busy:true};
   const cfg=settings(raw);
-  if(!ctx)ctx=new AudioContext();
-  await ctx.resume();
-  if(ctx.state!=='running')throw new Error('AudioContext nicht aktiv');
-  stop();
+  if(!cfg.volume)return {ok:true,busy:true};
+  loading=true;
   const token=generation;
-  const choice=cfg.variation?['dove','dove2','wood'][Math.floor(Math.random()*3)]:'dove';
-  const base=cfg.variation?rand(.90,1.12):1;
-  const dir=Math.random()<.5?-1:1;
-  if(kind==='flight'||kind==='flap'){
-    const [wings,coo]=await Promise.all([buffer('wings'),kind==='flight'?buffer(choice):null]);
-    if(token!==generation)return;
-    voice(wings,cfg,{flight:true,dir,rate:base,level:.68});
-    if(coo)voice(coo,cfg,{flight:true,dir,rate:base,level:.58});
-  }else{
-    const coo=await buffer(choice);
-    if(token!==generation)return;
-    voice(coo,cfg,{rate:base*(kind==='happy'?1.13:1),level:.85});
-  }
+  try{
+    if(!ctx)ctx=new AudioContext();
+    await ctx.resume();
+    if(ctx.state!=='running')throw new Error('AudioContext nicht aktiv');
+    const choice=SAMPLES.includes(sample)?sample:'dove';
+    const base=cfg.variation?rand(.93,1.08):1;
+    const dir=Math.random()<.5?-1:1;
+    const clip=await buffer(kind==='flap'?'wings':choice);
+    if(token!==generation)return {ok:true,busy:true};
+    // A single voice per encounter, even during a flyby: never stack calls.
+    voice(clip,cfg,{flight:kind==='flight'||kind==='flap',dir,rate:base,level:.9});
+    return {ok:true};
+  }finally{loading=false;}
 }
 chrome.runtime.onMessage.addListener((msg,sender,respond)=>{
   if(sender.id!==chrome.runtime.id||msg?.target!=='audio')return;
   if(msg.stop){stop();respond({ok:true});return;}
   if(!['coo','happy','flight','flap'].includes(msg.kind))return;
-  play(msg.kind,msg.config).then(()=>respond({ok:true}),error=>respond({ok:false,error:String(error.message||error)}));
+  play(msg.kind,msg.config,msg.sample).then(result=>respond(result),error=>respond({ok:false,error:String(error.message||error)}));
   return true;
 });

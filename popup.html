@@ -3,8 +3,11 @@
 <body><header><img src="icons/48.png" alt=""><div><h1>Gurr.js</h1><p>Dein Browser hat jetzt Tauben.</p></div><label class="switch" title="Aktiv"><input type="checkbox" id="enabled" aria-label="Erweiterung aktiv"><span></span></label></header>
 <main>
 <section><div class="between"><label for="volume">Lautstärke</label><output id="volumeValue">35 %</output></div><input id="volume" type="range" min="0" max="100">
-<label for="level">Taubenaktivität</label><select id="level"></select><p class="hint" id="levelHint"></p></section>
+<div class="between"><label for="activity">Taubenaktivität</label><output id="activityValue"></output></div><input id="activity" type="range" min="0" max="100">
+<div class="between"><label for="independence">Eigenständigkeit</label><output id="independenceValue"></output></div><input id="independence" type="range" min="0" max="100"><p class="hint">0 % reagiert nur auf Aktionen · 100 % lebt unabhängig</p>
+<div class="between" style="margin-top:10px"><label for="maxDelay">Reaktionsverzögerung bis</label><output id="maxDelayValue"></output></div><input id="maxDelay" type="range" min="0" max="10" step=".5">
+<p class="hint" id="levelHint"></p></section>
 <section><h2>Interaktionen</h2><div id="events"></div></section>
-<section><h2>Akustik</h2><label class="check"><input id="stereo" type="checkbox"> Räumlicher Stereoklang</label><label class="check"><input id="doppler" type="checkbox"> Dopplereffekt</label><label class="check"><input id="variation" type="checkbox"> Zufällige Klangvariationen</label></section>
-<section><h2>Probehören</h2><div class="buttons"><button data-sound="coo">Gurren</button><button data-sound="happy">Freude</button><button data-sound="flight">Vorbeiflug</button><button data-sound="flap">Flügel</button></div><p role="status" id="status"></p></section>
-</main><footer><span>v0.1.0 · lokal &amp; offline</span><a href="credits.html" target="_blank">Soundquellen</a></footer><script type="module" src="popup.js"></script></body></html>
+<section><h2>Akustik</h2><label class="check"><input id="stereo" type="checkbox"> Räumlicher Stereoklang</label><label class="check"><input id="doppler" type="checkbox"> Dopplereffekt</label><label class="check"><input id="variation" type="checkbox"> Leichte Tonhöhenvariation</label></section>
+<section><h2>Probehören</h2><div class="buttons"><button data-sound="coo">Gurren</button><button data-sound="flight">Vorbeiflug</button><button data-sound="flap">Flügel</button></div><p role="status" id="status"></p></section>
+</main><footer><span>v0.2.0 · lokal &amp; offline</span><a href="credits.html" target="_blank">Soundquellen</a></footer><script type="module" src="popup.js"></script></body></html>
